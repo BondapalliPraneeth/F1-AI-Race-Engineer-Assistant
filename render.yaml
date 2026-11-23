@@ -1,20 +1,29 @@
-# Render Blueprint for the API. NOT deployed or verified by the project author yet: it needs your Render account.
-# Database: create a free Neon Postgres project and paste its connection string as DATABASE_URL (see docs/DEPLOYMENT.md).
+# Render Blueprint for the API (Render dashboard: New > Blueprint > select this repo).
+# Not deployed or verified by the project author yet. Secrets are never stored here: every `sync: false`
+# variable is entered in the Render dashboard when the Blueprint is created.
+# Database: Neon Postgres (Singapore). Frontend: Cloudflare Pages (see docs/DEPLOYMENT.md).
 services:
   - type: web
     name: apexmind-api
     runtime: docker
+    plan: free
+    region: singapore            # same region as the Neon project (ap-southeast-1)
     dockerfilePath: ./backend/Dockerfile
     dockerContext: .
     healthCheckPath: /api/v1/health
+    autoDeploy: true
     envVars:
       - key: DATABASE_URL
-        sync: false          # postgresql+psycopg://USER:PASSWORD@HOST/DB?sslmode=require
+        sync: false              # Neon connection string; postgresql:// is converted to psycopg automatically
       - key: CORS_ORIGINS
-        sync: false          # your Vercel URL, e.g. https://apexmind.vercel.app
+        sync: false              # your Cloudflare Pages URL, e.g. https://apexmind.pages.dev (no trailing slash)
       - key: ENVIRONMENT
         value: production
       - key: LLM_PROVIDER
-        value: none
+        value: groq              # none | anthropic | openai | groq
+      - key: LLM_MODEL
+        value: openai/gpt-oss-120b
       - key: LLM_API_KEY
-        sync: false
+        sync: false              # your Groq key
+      - key: REPORT_DIR
+        value: /srv/data/reports

@@ -1,7 +1,7 @@
 # Deployment
 
 > **Verification status (read first).** The code and tests below were run locally on Windows with SQLite.
-> The Docker images, Docker Compose stack, PostgreSQL migration, and the Render / Neon / Vercel steps have **not** been
+> The Docker images, Docker Compose stack, PostgreSQL migration, and the Render / Neon / Cloudflare Pages steps have **not** been
 > executed by the author yet (the Docker daemon was unavailable and no cloud accounts were used). They are written to be
 > correct, and the CI workflow exercises the Postgres path on every push, but until a run is green, treat them as untested.
 > No public URL is claimed anywhere in this repository.
@@ -35,21 +35,26 @@ docker compose --profile seed run --rm seed             # one-off: migrate + see
 * `backend` runs `alembic upgrade head` on start and exposes `/api/v1/health` (also a Docker `HEALTHCHECK`).
 * Generated PDFs live in the `appdata` volume.
 
-## 3. Cloud: Neon (Postgres) + Render (API) + Vercel (UI)
+## 3. Cloud: Neon (Postgres) + Render (API) + Cloudflare Pages (UI)
 
-1. **Neon**: create a project, copy the connection string, and rewrite the scheme to
-   `postgresql+psycopg://USER:PASSWORD@HOST/DB?sslmode=require`.
-2. **Seed once from your machine** (the image ships the sample telemetry files, but the database rows must be seeded):
+1. **Neon**: create a project and copy the connection string. `postgresql://...` is accepted as is; the app switches it to the psycopg 3 driver.
+2. **Seed once from your machine, from the repository root** (the image ships the sample telemetry files, but the database rows must be seeded;
+   telemetry paths are stored relative to the working directory, so do not run this from `backend/`):
    ```bash
-   cd backend
-   DATABASE_URL='postgresql+psycopg://...' PYTHONPATH=".:.." alembic upgrade head
-   DATABASE_URL='postgresql+psycopg://...' PYTHONPATH=".:.." python -m app.services.seed ../data/sample
+   export DATABASE_URL='postgresql://...'        # PowerShell: $env:DATABASE_URL='...'
+   (cd backend && PYTHONPATH=".:.." alembic upgrade head)
+   PYTHONPATH="backend:." python -m app.services.seed data/sample
    ```
-3. **Render**: New → Blueprint → select this repo (`render.yaml`). Set `DATABASE_URL`, and `CORS_ORIGINS` to your Vercel URL.
+   If the connection drops mid-way, run the seed again: it skips sessions that are already loaded.
+3. **Render**: New > Blueprint > select this repo (`render.yaml`, region Singapore to match Neon). When prompted, enter `DATABASE_URL`,
+   `LLM_API_KEY` (Groq key) and `CORS_ORIGINS` (your Cloudflare Pages URL, no trailing slash; you can set it after step 4).
    Health check path: `/api/v1/health`. Free instances sleep when idle, so the first request can take ~30 s.
-4. **Netlify** (or Vercel): for Netlify, import the repo (`frontend/netlify.toml` sets the build and SPA redirect), add `VITE_API_URL`, and skip the rest of this step. For Vercel, import the repo, set *Root Directory* to `frontend`, and add `VITE_API_URL=https://<your-render-service>.onrender.com`.
-   `frontend/vercel.json` rewrites all routes to `index.html` for client-side routing.
-5. Confirm `https://<render-url>/api/v1/health` returns `{"status":"ok"}`, then open the Vercel URL.
+4. **Cloudflare Pages**: Workers & Pages > Create > Pages > connect the repo. Framework preset *None*, build command `npm ci && npm run build`,
+   output directory `dist`, root directory `frontend`, environment variable `VITE_API_URL=https://<your-render-service>.onrender.com`.
+   `frontend/public/_redirects` sends every route to `index.html` for client-side routing.
+   Netlify and Vercel also work (`frontend/netlify.toml`, `frontend/vercel.json`).
+5. Set `CORS_ORIGINS` on Render to the Pages URL if you have not yet, then confirm `https://<render-url>/api/v1/health` returns
+   `{"status":"ok"}` and open the Pages URL.
 
 ## 4. AI provider (optional)
 
