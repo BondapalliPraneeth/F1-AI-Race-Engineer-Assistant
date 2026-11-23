@@ -49,9 +49,10 @@ docker compose --profile seed run --rm seed             # one-off: migrate + see
 3. **Render**: New > Blueprint > select this repo (`render.yaml`, region Singapore to match Neon). When prompted, enter `DATABASE_URL`,
    `LLM_API_KEY` (Groq key) and `CORS_ORIGINS` (your Cloudflare Pages URL, no trailing slash; you can set it after step 4).
    Health check path: `/api/v1/health`. Free instances sleep when idle, so the first request can take ~30 s.
-4. **Cloudflare Pages**: Workers & Pages > Create > Pages > connect the repo. Framework preset *None*, build command `npm ci && npm run build`,
-   output directory `dist`, root directory `frontend`, environment variable `VITE_API_URL=https://<your-render-service>.onrender.com`.
-   `frontend/public/_redirects` sends every route to `index.html` for client-side routing.
+4. **Cloudflare** (Workers Builds, which is what the dashboard's "import a repository" flow creates): set *Root directory* `frontend`,
+   *Build command* `npm ci && npm run build`, *Deploy command* `npx wrangler deploy`, and a **build variable**
+   `VITE_API_URL=https://<your-render-service>.onrender.com` (Vite bakes it in at build time, so rebuild after changing it).
+   `frontend/wrangler.jsonc` serves `dist/` and falls back to `index.html` for client-side routes.
    Netlify and Vercel also work (`frontend/netlify.toml`, `frontend/vercel.json`).
 5. Set `CORS_ORIGINS` on Render to the Pages URL if you have not yet, then confirm `https://<render-url>/api/v1/health` returns
    `{"status":"ok"}` and open the Pages URL.
