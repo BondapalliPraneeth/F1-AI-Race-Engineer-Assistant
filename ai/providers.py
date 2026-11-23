@@ -25,9 +25,10 @@ class OpenAIProvider:
     them to and from OpenAI's tool-calling format; the loop and the grounding guard are unchanged."""
     name = "openai"
 
-    def __init__(self, api_key: str, model: str):
+    def __init__(self, api_key: str, model: str, base_url: str | None = None, name: str = "openai"):
         import openai
-        self._client = openai.OpenAI(api_key=api_key, timeout=60.0)
+        self.name = name
+        self._client = openai.OpenAI(api_key=api_key, base_url=base_url, timeout=60.0)
         self.model = model
 
     @staticmethod

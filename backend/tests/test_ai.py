@@ -153,3 +153,11 @@ def test_openai_adapter_translates_messages_and_tool_calls():
     assert msgs[2]["tool_calls"][0]["function"]["arguments"] == '{"a": 1}'
     assert msgs[3] == {"role": "tool", "tool_call_id": "t0", "content": "{\"v\": 2}"}
     assert captured["tools"][0]["function"]["parameters"] == spec[0]["input_schema"]
+
+
+def test_build_provider_selects_adapter_case_insensitively():
+    from ai.engineer import build_provider
+    g = build_provider("Groq", "k", "claude-x")
+    assert g.name == "groq" and g.model == "openai/gpt-oss-120b" and "groq.com" in str(g._client.base_url)
+    assert build_provider("OpenAI", "k", None).name == "openai"
+    assert build_provider("Groq", "", None) is None and build_provider("none", "k", None) is None

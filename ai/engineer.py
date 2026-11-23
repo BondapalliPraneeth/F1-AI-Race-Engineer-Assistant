@@ -273,6 +273,7 @@ def answer_llm(question: str, ctx, provider: Provider, history: list[dict] | Non
 
 def build_provider(provider: str, api_key: str | None, model: str | None) -> Provider | None:
     """Return a provider only when fully configured; otherwise None (=> demo router). Keys come from env only."""
+    provider = (provider or "none").strip().lower()
     if provider == "anthropic" and api_key:
         from ai.providers import AnthropicProvider
         return AnthropicProvider(api_key, model if model and model.startswith("claude") else "claude-sonnet-5-5")
@@ -280,6 +281,10 @@ def build_provider(provider: str, api_key: str | None, model: str | None) -> Pro
         from ai.providers import OpenAIProvider
         # a leftover claude-* model name from the default config is not valid for OpenAI
         return OpenAIProvider(api_key, model if model and not model.startswith("claude") else "gpt-4o-mini")
+    if provider == "groq" and api_key:  # Groq exposes an OpenAI-compatible endpoint
+        from ai.providers import OpenAIProvider
+        return OpenAIProvider(api_key, model if model and not model.startswith("claude") else "openai/gpt-oss-120b",
+                              base_url="https://api.groq.com/openai/v1", name="groq")
     return None
 
 

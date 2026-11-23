@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     rate_limit_expensive: str = "30/minute"
 
     # AI provider is optional: without a key the assistant runs in the labelled demo router mode.
-    llm_provider: str = "none"  # none | anthropic | openai
+    llm_provider: str = "none"  # none | anthropic | openai | groq
     llm_api_key: str | None = None
     llm_model: str | None = None
 
