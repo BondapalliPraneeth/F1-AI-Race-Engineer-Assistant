@@ -39,7 +39,7 @@ docker compose --profile seed run --rm seed             # one-off: migrate + see
 
 1. **Neon**: create a project, copy the connection string, and rewrite the scheme to
    `postgresql+psycopg://USER:PASSWORD@HOST/DB?sslmode=require`.
-2. **Seed once from your machine** (the container image does not ship the sample data):
+2. **Seed once from your machine** (the image ships the sample telemetry files, but the database rows must be seeded):
    ```bash
    cd backend
    DATABASE_URL='postgresql+psycopg://...' PYTHONPATH=".:.." alembic upgrade head

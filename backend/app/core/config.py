@@ -1,7 +1,7 @@
 """Environment-driven configuration. No secrets are hardcoded; see .env.example."""
 from functools import lru_cache
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -23,6 +23,15 @@ class Settings(BaseSettings):
     llm_provider: str = "none"  # none | anthropic | openai | groq
     llm_api_key: str | None = None
     llm_model: str | None = None
+
+    @field_validator("database_url")
+    @classmethod
+    def _use_psycopg3(cls, v: str) -> str:
+        """Hosts such as Neon hand out `postgresql://` or `postgres://`; route them to the installed psycopg 3 driver."""
+        for old in ("postgresql://", "postgres://"):
+            if v.startswith(old):
+                return "postgresql+psycopg://" + v[len(old):]
+        return v
 
     @property
     def cors_origin_list(self) -> list[str]:

@@ -7,6 +7,8 @@ COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY backend/ .
+# Telemetry parquet paths are stored in the DB relative to the working dir (/srv/backend), so ship the sample data there.
+COPY data/sample/ /srv/backend/data/sample/
 # Pure-Python engineering packages (telemetry, ml, strategy, ai) live at repo root.
 COPY telemetry/ /srv/telemetry/
 COPY ml/ /srv/ml/
