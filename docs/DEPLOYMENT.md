@@ -47,7 +47,7 @@ docker compose --profile seed run --rm seed             # one-off: migrate + see
    ```
 3. **Render**: New → Blueprint → select this repo (`render.yaml`). Set `DATABASE_URL`, and `CORS_ORIGINS` to your Vercel URL.
    Health check path: `/api/v1/health`. Free instances sleep when idle, so the first request can take ~30 s.
-4. **Vercel**: import the repo, set *Root Directory* to `frontend`, and add `VITE_API_URL=https://<your-render-service>.onrender.com`.
+4. **Netlify** (or Vercel): for Netlify, import the repo (`frontend/netlify.toml` sets the build and SPA redirect), add `VITE_API_URL`, and skip the rest of this step. For Vercel, import the repo, set *Root Directory* to `frontend`, and add `VITE_API_URL=https://<your-render-service>.onrender.com`.
    `frontend/vercel.json` rewrites all routes to `index.html` for client-side routing.
 5. Confirm `https://<render-url>/api/v1/health` returns `{"status":"ok"}`, then open the Vercel URL.
 
