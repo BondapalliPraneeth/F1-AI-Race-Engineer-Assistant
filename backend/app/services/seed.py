@@ -56,7 +56,7 @@ def seed_session(db: Session, session_key: int, root: str | Path = "data/sample"
 
     total_laps = int(sd.laps["lap_number"].max())
     sess = SessionModel(event_id=event.id, session_type="R" if m["session_name"] == "Race" else m["session_name"][:20],
-                        source="openf1", external_id=str(session_key), total_laps=total_laps, is_demo=True)
+                        source="openf1", external_id=str(session_key), total_laps=total_laps, is_demo=False)  # real OpenF1 data, not synthetic
     db.add(sess)
     db.flush()
 
@@ -132,7 +132,21 @@ def seed_all(db: Session, root: str | Path = "data/sample") -> list[int]:
         sid = seed_session(db, int(d.parent.name), root)
         if sid:
             ids.append(sid)
+    if ids:
+        renumber_rounds(db)
     return ids
+
+
+def renumber_rounds(db: Session) -> None:
+    """Replace provider meeting keys (used as temporary unique round numbers) by 1..n in date order per season."""
+    from sqlalchemy import update
+    for season_id in db.scalars(select(Event.season_id).distinct()).all():
+        events = db.scalars(select(Event).where(Event.season_id == season_id).order_by(Event.event_date, Event.id)).all()
+        for i, e in enumerate(events):  # two passes avoid unique-constraint collisions
+            db.execute(update(Event).where(Event.id == e.id).values(round_number=-(i + 1)))
+        for i, e in enumerate(events):
+            db.execute(update(Event).where(Event.id == e.id).values(round_number=i + 1))
+    db.commit()
 
 
 if __name__ == "__main__":

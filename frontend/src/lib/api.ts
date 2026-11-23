@@ -62,7 +62,7 @@ export interface LapTelemetry {
 }
 export interface CompareLaps {
   labels: { a: string; b: string }; lap_time_a_s: number; lap_time_b_s: number; lap_time_delta_s: number;
-  minisectors: { index: number; start_m: number; end_m: number; delta_s: number }[];
+  minisectors: { index: number; start_m: number; end_m: number; time_delta_s: number }[];
   braking: { matched: number; later_a: number; earlier_a: number; zones?: Record<string, unknown>[] } & Record<string, unknown>;
   corners: Record<string, unknown>[]; explanations: string[];
   series: Record<string, number[]>; sector_delta?: Record<string, unknown> | null;

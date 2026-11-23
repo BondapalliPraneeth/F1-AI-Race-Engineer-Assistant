@@ -18,3 +18,4 @@ frontend/playwright-report/
 test-results/
 
 *.tsbuildinfo
+data/*.db

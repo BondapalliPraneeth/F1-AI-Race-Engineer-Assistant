@@ -66,8 +66,8 @@ export default function Compare() {
                 </Card>
               ))}
               <Card title="Mini-sector delta">
-                <Plot height={240} data={[{ type: "bar", x: c.minisectors.map((m) => Math.round((m.start_m + m.end_m) / 2)), y: c.minisectors.map((m) => m.delta_s),
-                  marker: { color: c.minisectors.map((m) => (m.delta_s > 0 ? DRIVER_COLORS[1] : DRIVER_COLORS[0])) } }]}
+                <Plot height={240} data={[{ type: "bar", x: c.minisectors.map((m) => Math.round((m.start_m + m.end_m) / 2)), y: c.minisectors.map((m) => m.time_delta_s),
+                  marker: { color: c.minisectors.map((m) => (m.time_delta_s > 0 ? DRIVER_COLORS[1] : DRIVER_COLORS[0])) } }]}
                   layout={{ xaxis: { title: { text: "distance (m)" } }, yaxis: { title: { text: "s (+ = A slower)" } }, hovermode: "closest" }} />
                 <p className="mt-1 text-xs text-pit-mute">Red bars: A gains. Blue bars: B gains.</p>
               </Card>

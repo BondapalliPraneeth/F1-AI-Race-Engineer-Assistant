@@ -37,7 +37,7 @@ export default function Strategy() {
             <Stat label="Recommended" value={label(r.recommended.stints)} sub={`pit on lap ${r.recommended.pit_laps.join(", ") || "none"}`} />
             <Stat label="Race time" value={`${fmt(r.recommended.total_s / 60, 2)} min`} sub={`${r.total_laps} laps`} />
             <Stat label="Pit loss" value={`${fmt(r.pit_loss.seconds, 2)} s`} sub={r.pit_loss.source} />
-            <Stat label="1-stop vs 2-stop" value={signed(r.one_stop_vs_two_stop_delta_s)} sub="+ = 1-stop slower" />
+            <Stat label="1-stop vs 2-stop" value={signed(r.one_stop_vs_two_stop_delta_s)} sub={r.one_stop_vs_two_stop_delta_s === null ? "no 1-stop plan within observed tyre life" : "2-stop minus 1-stop; + = 2-stop slower"} />
           </div>
           <Card title="Compound model (from this session)">
             <table className="w-full text-sm">
