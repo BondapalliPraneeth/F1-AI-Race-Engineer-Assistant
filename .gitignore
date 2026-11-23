@@ -1,4 +1,4 @@
-﻿.env
+.env
 .env.*
 !.env.example
 __pycache__/
@@ -11,3 +11,8 @@ data/cache/
 data/telemetry_store/
 *.log
 .vscode/
+data/reports/
+data/uploads/
+backend/.coverage
+frontend/playwright-report/
+test-results/

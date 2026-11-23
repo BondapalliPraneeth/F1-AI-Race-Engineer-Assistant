@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173"
     max_upload_mb: int = 25
     telemetry_store_dir: str = "../data/telemetry_store"
+    report_dir: str = "../data/reports"
     fastf1_cache_dir: str = "../data/cache/fastf1"
     log_level: str = "INFO"
     rate_limit_expensive: str = "30/minute"
