@@ -159,6 +159,10 @@ Dockerfiles, a Compose stack (with a one-off `seed` profile), GitHub Actions CI 
 * PDF reports were verified by extracting their text and numbers, not by rendering pages to images.
 * Free-tier hosting will sleep when idle and has an ephemeral filesystem.
 
+## License
+
+Code is released under the [MIT License](LICENSE). Race data comes from OpenF1 and remains subject to its terms; F1 and related marks belong to their owners.
+
 ## Repo layout
 
 ```
