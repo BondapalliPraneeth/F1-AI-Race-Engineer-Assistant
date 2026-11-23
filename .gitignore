@@ -16,3 +16,5 @@ data/uploads/
 backend/.coverage
 frontend/playwright-report/
 test-results/
+
+*.tsbuildinfo
