@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
-from app.api.v1 import analysis, events, health, predict, sessions, strategy, telemetry, weather
+from app.api.v1 import ai as ai_api, analysis, events, health, predict, sessions, strategy, telemetry, weather
 from app.core.config import get_settings
 from app.core.limiter import limiter
 from app.core.logging import configure_logging
@@ -65,7 +65,7 @@ def create_app() -> FastAPI:
         return JSONResponse(status_code=422, content={"detail": str(exc)})
 
     for r in (health.router, events.router, sessions.router, telemetry.router, analysis.router, weather.router,
-              predict.router, strategy.router):
+              predict.router, strategy.router, ai_api.router):
         app.include_router(r, prefix="/api/v1")
     return app
 
