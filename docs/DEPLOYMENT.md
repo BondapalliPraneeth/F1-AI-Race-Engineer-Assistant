@@ -54,7 +54,7 @@ docker compose --profile seed run --rm seed             # one-off: migrate + see
 ## 4. AI provider (optional)
 
 Without a key the assistant runs as a **labelled demo router** (rule-based tool selection). To use an LLM set
-`LLM_PROVIDER=anthropic`, `LLM_API_KEY=<your key>` and optionally `LLM_MODEL`. The key is read from the environment only and
+`LLM_PROVIDER=anthropic` or `openai`, `LLM_API_KEY=<your key>` and optionally `LLM_MODEL` (defaults: claude-sonnet-5-5 / gpt-4o-mini). The key is read from the environment only and
 is never sent to the browser. The live provider path is covered by tests with a scripted fake provider, not by a real API call.
 
 ## 5. Operational notes

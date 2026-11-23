@@ -275,7 +275,11 @@ def build_provider(provider: str, api_key: str | None, model: str | None) -> Pro
     """Return a provider only when fully configured; otherwise None (=> demo router). Keys come from env only."""
     if provider == "anthropic" and api_key:
         from ai.providers import AnthropicProvider
-        return AnthropicProvider(api_key, model or "claude-sonnet-5-5")
+        return AnthropicProvider(api_key, model if model and model.startswith("claude") else "claude-sonnet-5-5")
+    if provider == "openai" and api_key:
+        from ai.providers import OpenAIProvider
+        # a leftover claude-* model name from the default config is not valid for OpenAI
+        return OpenAIProvider(api_key, model if model and not model.startswith("claude") else "gpt-4o-mini")
     return None
 
 

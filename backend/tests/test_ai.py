@@ -126,3 +126,30 @@ def test_ai_endpoint_persists_conversation(client, db_session):
     assert r2.json()["conversation_id"] == j["conversation_id"]
     assert client.post("/api/v1/ai/ask", json={"session_id": 999, "question": "hello"}).status_code == 404
     assert client.post("/api/v1/ai/ask", json={"session_id": sid, "question": "x"}).status_code == 422
+
+
+def test_openai_adapter_translates_messages_and_tool_calls():
+    from types import SimpleNamespace as NS
+    from ai.providers import OpenAIProvider
+
+    captured = {}
+
+    def create(**kw):
+        captured.update(kw)
+        call = NS(id="c1", function=NS(name="get_session_summary", arguments="{}"))
+        return NS(choices=[NS(message=NS(content=None, tool_calls=[call]))])
+
+    p = OpenAIProvider.__new__(OpenAIProvider)
+    p.model = "gpt-4o-mini"
+    p._client = NS(chat=NS(completions=NS(create=create)))
+    history = [{"role": "user", "content": "hi"},
+               {"role": "assistant", "content": [{"type": "tool_use", "id": "t0", "name": "x", "input": {"a": 1}}]},
+               {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "t0", "content": "{\"v\": 2}"}]}]
+    spec = [{"name": "get_session_summary", "description": "d", "input_schema": {"type": "object", "properties": {}}}]
+    out = p.step("sys", history, spec)
+    assert out["tool_uses"] == [{"id": "c1", "name": "get_session_summary", "input": {}}]
+    msgs = captured["messages"]
+    assert msgs[0] == {"role": "system", "content": "sys"}
+    assert msgs[2]["tool_calls"][0]["function"]["arguments"] == '{"a": 1}'
+    assert msgs[3] == {"role": "tool", "tool_call_id": "t0", "content": "{\"v\": 2}"}
+    assert captured["tools"][0]["function"]["parameters"] == spec[0]["input_schema"]

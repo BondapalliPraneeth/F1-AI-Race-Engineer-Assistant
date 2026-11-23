@@ -61,7 +61,7 @@ The analysis packages (`telemetry/`, `ml/`, `strategy/`, `ai/`) are plain Python
 
 * **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, hand-written shadcn-style primitives, Plotly, React Router, TanStack Query
 * **Backend:** FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, pandas / NumPy / SciPy, slowapi rate limiting
-* **ML:** scikit-learn, XGBoost, SHAP. **AI:** provider-agnostic tool calling (Anthropic adapter included)
+* **ML:** scikit-learn, XGBoost, SHAP. **AI:** provider-agnostic tool calling (Anthropic and OpenAI adapters)
 * **Reports:** reportlab + matplotlib. **Tests:** pytest, Vitest, Playwright. **DevOps:** Docker, Compose, GitHub Actions
 
 ## Data
@@ -95,7 +95,7 @@ The improvement over the naive baseline is **0.024 s MAE (about 6%)**. It is gen
 
 **Measured on Bahrain 2024:** fastest lap 1:32.608 (VER, lap 39, soft); pit-stop loss 23.25 s (median of 36 green-flag stops); strategy-model degradation estimates of 0.130 +/- 0.007 s/lap (soft) and 0.111 +/- 0.003 s/lap (hard), fitted with a separate fuel term. Because tyre age and lap number are strongly correlated within a stint, treat the split between fuel and degradation as uncertain; the simple trend shown on the dashboard (hard +0.040, soft +0.059 s/lap) includes fuel burn-off. MEDIUM had zero clean laps, so it is shown as ASSUMED and excluded from recommendations.
 
-**Test results:** 57 backend tests (86% line coverage over `app/`, `ml/`, `strategy/`, `ai/`, `telemetry/`), 7 frontend unit tests, 11 end-to-end tests against the real backend. All pass locally.
+**Test results:** 58 backend tests (86% line coverage over `app/`, `ml/`, `strategy/`, `ai/`, `telemetry/`), 7 frontend unit tests, 11 end-to-end tests against the real backend. All pass locally.
 
 ## Quick start
 
@@ -110,13 +110,13 @@ uvicorn app.main:app --reload --port 8000
 cd frontend && npm ci && npm run dev      # http://localhost:5173
 ```
 
-Optional LLM: set `LLM_PROVIDER=anthropic` and `LLM_API_KEY` (see `.env.example`). Without a key the assistant runs as a **labelled demo router**.
+Optional LLM: set `LLM_PROVIDER=anthropic` (or `openai`) and `LLM_API_KEY` (see `.env.example`). Without a key the assistant runs as a **labelled demo router**.
 Docker and cloud instructions are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Testing
 
 ```bash
-cd backend && python -m pytest -q                     # 57 tests
+cd backend && python -m pytest -q                     # 58 tests
 cd frontend && npm run typecheck && npm test          # typecheck + 7 unit tests
 cd frontend && npx playwright test                    # 11 E2E tests; needs a seeded DB at data/e2e.db (see playwright.config.ts)
 ```
