@@ -153,10 +153,13 @@ def _attach_weather(laps: pd.DataFrame, weather: pd.DataFrame) -> pd.DataFrame:
             laps[c] = np.nan
         return laps
     w = weather[["date", *cols]].rename(columns=cols)
-    laps = laps.sort_values("date_start")
-    merged = pd.merge_asof(laps, w, left_on="date_start", right_on="date", direction="nearest",
-                           tolerance=pd.Timedelta("10min"))
-    return merged.drop(columns=["date"])
+    known = laps[laps["date_start"].notna()].sort_values("date_start")
+    unknown = laps[laps["date_start"].isna()]  # provider omits the start time for some laps; weather left missing
+    merged = pd.merge_asof(known, w, left_on="date_start", right_on="date", direction="nearest",
+                           tolerance=pd.Timedelta("10min")).drop(columns=["date"])
+    for c in cols.values():
+        unknown = unknown.assign(**{c: np.nan})
+    return pd.concat([merged, unknown], ignore_index=True)
 
 
 def _flag_neutralised(laps: pd.DataFrame, rc: pd.DataFrame) -> pd.Series:

@@ -1,0 +1,89 @@
+{
+  "task": "Predict next clean lap time as a delta from the driver's previous clean lap",
+  "data": {
+    "sessions": 24,
+    "rows": 20329,
+    "drivers": 24,
+    "source": "OpenF1 2024 race sessions (data/sample)"
+  },
+  "validation": "5-fold GroupKFold grouped by session (unseen races in every test fold)",
+  "features": [
+    "tyre_age",
+    "lap_frac",
+    "lap_number",
+    "compound_soft",
+    "compound_medium",
+    "compound_hard",
+    "track_temp_c",
+    "air_temp_c",
+    "humidity_pct",
+    "wind_speed_ms",
+    "rainfall",
+    "prev_delta_s",
+    "roll3_delta_s",
+    "prev_vs_best_s",
+    "tyre_age_x_temp"
+  ],
+  "cv": {
+    "previous_lap": {
+      "mae_delta_s": 0.41030168724482263,
+      "rmse_delta_s": 0.6787122613889142,
+      "mae_lap_time_s": 0.41030168724482263,
+      "n": 20329
+    },
+    "ridge": {
+      "mae_delta_s": 0.41079440900765024,
+      "rmse_delta_s": 0.6728221472513047,
+      "mae_lap_time_s": 0.41079440900765013,
+      "n": 20329
+    },
+    "xgboost": {
+      "mae_delta_s": 0.3861378808420472,
+      "rmse_delta_s": 0.6118302478222196,
+      "mae_lap_time_s": 0.3861378808420472,
+      "n": 20329
+    },
+    "by_compound": {
+      "soft": {
+        "n": 1343,
+        "xgboost_mae_s": 0.3950472960027216,
+        "previous_lap_mae_s": 0.4193469843633655
+      },
+      "medium": {
+        "n": 7051,
+        "xgboost_mae_s": 0.3887941150854603,
+        "previous_lap_mae_s": 0.40487647142249333
+      },
+      "hard": {
+        "n": 11935,
+        "xgboost_mae_s": 0.383566079232404,
+        "previous_lap_mae_s": 0.41248898198575606
+      }
+    },
+    "improvement_over_previous_lap_mae_s": 0.024163806402775434
+  },
+  "shap_mean_abs": {
+    "prev_vs_best_s": 0.09317484498023987,
+    "prev_delta_s": 0.0766373947262764,
+    "roll3_delta_s": 0.060181625187397,
+    "lap_frac": 0.03776334971189499,
+    "lap_number": 0.023187687620520592,
+    "air_temp_c": 0.02025521732866764,
+    "track_temp_c": 0.013993076048791409,
+    "tyre_age_x_temp": 0.011486900970339775,
+    "compound_hard": 0.006563759874552488,
+    "wind_speed_ms": 0.005886206403374672,
+    "humidity_pct": 0.005478048697113991,
+    "compound_soft": 0.005041145253926516,
+    "tyre_age": 0.00503710750490427,
+    "compound_medium": 0.0008488434250466526,
+    "rainfall": 0.00046754523646086454
+  },
+  "seed": 7,
+  "limitations": [
+    "Only clean green-flag laps whose previous lap is also clean are modelled; traffic and mistakes are noise.",
+    "Tyre age and fuel burn are collinear, so the model cannot separate them.",
+    "No driver or car identity: it predicts the change in pace, not absolute pace.",
+    "Trained on 2024 races only; regulation changes will degrade accuracy."
+  ]
+}
