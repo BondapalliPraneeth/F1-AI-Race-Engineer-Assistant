@@ -15,7 +15,7 @@ COPY ai/ /srv/ai/
 COPY ingestion/ /srv/ingestion/
 ENV PYTHONPATH=/srv:/srv/backend
 
-RUN useradd -m app && chown -R app /srv
+RUN useradd -m app && mkdir -p /srv/data/reports && chown -R app /srv
 USER app
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s CMD python -c "import urllib.request;urllib.request.urlopen('http://localhost:8000/api/v1/health')"

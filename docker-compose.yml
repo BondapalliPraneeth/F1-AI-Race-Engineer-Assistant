@@ -1,3 +1,5 @@
+# Local full stack:  docker compose up --build   ->  http://localhost:8080
+# First run: seed the bundled real OpenF1 sample data once:  docker compose run --rm seed
 services:
   db:
     image: postgres:16-alpine
@@ -24,7 +26,10 @@ services:
         required: false
     environment:
       DATABASE_URL: postgresql+psycopg://apexmind:${POSTGRES_PASSWORD:-apexmind}@db:5432/apexmind
-      CORS_ORIGINS: http://localhost:5173
+      CORS_ORIGINS: http://localhost:8080,http://localhost:5173
+      REPORT_DIR: /srv/data/reports
+    volumes:
+      - appdata:/srv/data/reports
     depends_on:
       db:
         condition: service_healthy
@@ -32,5 +37,29 @@ services:
       - "8000:8000"
     command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
 
+  seed:
+    profiles: ["seed"]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://apexmind:${POSTGRES_PASSWORD:-apexmind}@db:5432/apexmind
+    volumes:
+      - ./data/sample:/srv/data/sample:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    command: sh -c "alembic upgrade head && python -m app.services.seed /srv/data/sample"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
 volumes:
   pgdata:
+  appdata:
