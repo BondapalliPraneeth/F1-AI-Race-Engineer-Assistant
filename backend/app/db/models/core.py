@@ -64,8 +64,9 @@ class Driver(Base):
 
 class Session(Base, TimestampMixin):
     __tablename__ = "sessions"
-    __table_args__ = (UniqueConstraint("event_id", "session_type"),)
+    __table_args__ = (UniqueConstraint("event_id", "session_type"), UniqueConstraint("source", "external_id"))
     id: Mapped[int] = mapped_column(primary_key=True)
+    external_id: Mapped[str] = mapped_column(String(64))  # provider session key / upload uuid
     event_id: Mapped[int | None] = mapped_column(ForeignKey("events.id", ondelete="CASCADE"), index=True)
     session_type: Mapped[str] = mapped_column(String(20))  # R, Q, FP1..., UPLOAD
     source: Mapped[str] = mapped_column(String(30))  # fastf1 | openf1 | csv_upload | sample
@@ -108,12 +109,20 @@ class Lap(Base):
     compound: Mapped[str | None] = mapped_column(String(16))
     tyre_age: Mapped[int | None] = mapped_column(Integer)
     fresh_tyre: Mapped[bool | None] = mapped_column(Boolean)
-    position: Mapped[int | None] = mapped_column(Integer)
     is_pit_in: Mapped[bool] = mapped_column(Boolean, default=False)
     is_pit_out: Mapped[bool] = mapped_column(Boolean, default=False)
-    track_status: Mapped[str | None] = mapped_column(String(16))
-    is_accurate: Mapped[bool | None] = mapped_column(Boolean)
-    lap_start_time_s: Mapped[float | None] = mapped_column(Float)
+    neutralised: Mapped[bool] = mapped_column(Boolean, default=False)  # safety car / VSC overlap
+    is_clean: Mapped[bool] = mapped_column(Boolean, default=False)  # timed, not in/out/neutralised, not lap 1
+    date_start: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Weather nearest in time to the lap start (observed values only; NULL if not recorded)
+    air_temp_c: Mapped[float | None] = mapped_column(Float)
+    track_temp_c: Mapped[float | None] = mapped_column(Float)
+    humidity_pct: Mapped[float | None] = mapped_column(Float)
+    wind_speed_ms: Mapped[float | None] = mapped_column(Float)
+    rainfall: Mapped[bool | None] = mapped_column(Boolean)
+    i1_speed_kph: Mapped[float | None] = mapped_column(Float)
+    i2_speed_kph: Mapped[float | None] = mapped_column(Float)
+    st_speed_kph: Mapped[float | None] = mapped_column(Float)
 
 
 class TyreStint(Base):
@@ -144,13 +153,13 @@ class WeatherObservation(Base):
 
 
 class TelemetryMetadata(Base):
-    """Pointer to a Parquet file holding the high-rate arrays (not stored in rows)."""
+    """Pointer to a Parquet file holding a driver's high-rate samples for the whole session
+    (arrays are not stored in relational rows). Per-lap slices are cut using laps.date_start."""
     __tablename__ = "telemetry_metadata"
-    __table_args__ = (UniqueConstraint("session_id", "driver_id", "lap_number"),)
+    __table_args__ = (UniqueConstraint("session_id", "driver_id"),)
     id: Mapped[int] = mapped_column(primary_key=True)
     session_id: Mapped[int] = mapped_column(ForeignKey("sessions.id", ondelete="CASCADE"), index=True)
     driver_id: Mapped[int] = mapped_column(ForeignKey("drivers.id"), index=True)
-    lap_number: Mapped[int] = mapped_column(Integer)
     storage_path: Mapped[str] = mapped_column(String(500))
     channels: Mapped[list] = mapped_column(JsonType)
     n_samples: Mapped[int] = mapped_column(Integer)

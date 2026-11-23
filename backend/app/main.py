@@ -5,9 +5,15 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.v1 import events, health
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+
+from app.api.v1 import analysis, events, health, sessions, telemetry, weather
 from app.core.config import get_settings
+from app.core.limiter import limiter
 from app.core.logging import configure_logging
+from app.services.data_access import NotFound
+from telemetry.schema import TelemetryValidationError
 
 log = logging.getLogger("apexmind")
 
@@ -43,8 +49,23 @@ def create_app() -> FastAPI:
         log.exception("unhandled error")
         return JSONResponse(status_code=500, content={"detail": "Internal server error"})
 
-    app.include_router(health.router, prefix="/api/v1")
-    app.include_router(events.router, prefix="/api/v1")
+    app.state.limiter = limiter
+    app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+    @app.exception_handler(NotFound)
+    async def not_found(request: Request, exc: NotFound) -> JSONResponse:
+        return JSONResponse(status_code=404, content={"detail": str(exc)})
+
+    @app.exception_handler(TelemetryValidationError)
+    async def bad_telemetry(request: Request, exc: TelemetryValidationError) -> JSONResponse:
+        return JSONResponse(status_code=422, content={"detail": str(exc), "issues": getattr(exc, "issues", [])})
+
+    @app.exception_handler(ValueError)
+    async def bad_value(request: Request, exc: ValueError) -> JSONResponse:
+        return JSONResponse(status_code=422, content={"detail": str(exc)})
+
+    for r in (health.router, events.router, sessions.router, telemetry.router, analysis.router, weather.router):
+        app.include_router(r, prefix="/api/v1")
     return app
 
 

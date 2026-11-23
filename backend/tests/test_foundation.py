@@ -13,7 +13,7 @@ def _seed(db):
     event = Event(season_id=season.id, circuit_id=circuit.id, round_number=1, name="Test GP")
     db.add(event)
     db.flush()
-    sess = Sess(event_id=event.id, session_type="R", source="test", total_laps=50)
+    sess = Sess(event_id=event.id, session_type="R", source="test", external_id="t1", total_laps=50)
     drv = Driver(code="TST")
     db.add_all([sess, drv])
     db.flush()

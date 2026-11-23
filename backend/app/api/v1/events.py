@@ -61,11 +61,3 @@ def list_events(
         .limit(limit).offset(offset)
     ).unique().all()
     return Page(total=total, limit=limit, offset=offset, items=[_event_out(e) for e in rows])
-
-
-@router.get("/sessions/{session_id}", response_model=SessionOut)
-def get_session(session_id: int, db: Session = Depends(get_db)) -> SessionModel:
-    s = db.get(SessionModel, session_id)
-    if s is None:
-        raise HTTPException(status_code=404, detail=f"Session {session_id} not found")
-    return s

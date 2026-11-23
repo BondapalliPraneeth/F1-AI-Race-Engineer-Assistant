@@ -85,6 +85,7 @@ def upgrade() -> None:
 
     op.create_table('sessions',
     sa.Column('id', sa.Integer(), nullable=False),
+    sa.Column('external_id', sa.String(length=64), nullable=False),
     sa.Column('event_id', sa.Integer(), nullable=True),
     sa.Column('session_type', sa.String(length=20), nullable=False),
     sa.Column('source', sa.String(length=30), nullable=False),
@@ -96,7 +97,8 @@ def upgrade() -> None:
     sa.ForeignKeyConstraint(['event_id'], ['events.id'], name=op.f('fk_sessions_event_id_events'), ondelete='CASCADE'),
     sa.ForeignKeyConstraint(['owner_id'], ['users.id'], name=op.f('fk_sessions_owner_id_users')),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_sessions')),
-    sa.UniqueConstraint('event_id', 'session_type', name=op.f('uq_sessions_event_id'))
+    sa.UniqueConstraint('event_id', 'session_type', name=op.f('uq_sessions_event_id')),
+    sa.UniqueConstraint('source', 'external_id', name=op.f('uq_sessions_source'))
     )
     with op.batch_alter_table('sessions', schema=None) as batch_op:
         batch_op.create_index(batch_op.f('ix_sessions_event_id'), ['event_id'], unique=False)
@@ -160,12 +162,19 @@ def upgrade() -> None:
     sa.Column('compound', sa.String(length=16), nullable=True),
     sa.Column('tyre_age', sa.Integer(), nullable=True),
     sa.Column('fresh_tyre', sa.Boolean(), nullable=True),
-    sa.Column('position', sa.Integer(), nullable=True),
     sa.Column('is_pit_in', sa.Boolean(), nullable=False),
     sa.Column('is_pit_out', sa.Boolean(), nullable=False),
-    sa.Column('track_status', sa.String(length=16), nullable=True),
-    sa.Column('is_accurate', sa.Boolean(), nullable=True),
-    sa.Column('lap_start_time_s', sa.Float(), nullable=True),
+    sa.Column('neutralised', sa.Boolean(), nullable=False),
+    sa.Column('is_clean', sa.Boolean(), nullable=False),
+    sa.Column('date_start', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('air_temp_c', sa.Float(), nullable=True),
+    sa.Column('track_temp_c', sa.Float(), nullable=True),
+    sa.Column('humidity_pct', sa.Float(), nullable=True),
+    sa.Column('wind_speed_ms', sa.Float(), nullable=True),
+    sa.Column('rainfall', sa.Boolean(), nullable=True),
+    sa.Column('i1_speed_kph', sa.Float(), nullable=True),
+    sa.Column('i2_speed_kph', sa.Float(), nullable=True),
+    sa.Column('st_speed_kph', sa.Float(), nullable=True),
     sa.CheckConstraint('lap_number > 0', name=op.f('ck_laps_lap_number_positive')),
     sa.CheckConstraint('lap_time_s IS NULL OR lap_time_s > 0', name=op.f('ck_laps_lap_time_positive')),
     sa.ForeignKeyConstraint(['driver_id'], ['drivers.id'], name=op.f('fk_laps_driver_id_drivers')),
@@ -229,7 +238,6 @@ def upgrade() -> None:
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('session_id', sa.Integer(), nullable=False),
     sa.Column('driver_id', sa.Integer(), nullable=False),
-    sa.Column('lap_number', sa.Integer(), nullable=False),
     sa.Column('storage_path', sa.String(length=500), nullable=False),
     sa.Column('channels', sa.JSON().with_variant(postgresql.JSONB(astext_type=sa.Text()), 'postgresql'), nullable=False),
     sa.Column('n_samples', sa.Integer(), nullable=False),
@@ -239,7 +247,7 @@ def upgrade() -> None:
     sa.ForeignKeyConstraint(['driver_id'], ['drivers.id'], name=op.f('fk_telemetry_metadata_driver_id_drivers')),
     sa.ForeignKeyConstraint(['session_id'], ['sessions.id'], name=op.f('fk_telemetry_metadata_session_id_sessions'), ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_telemetry_metadata')),
-    sa.UniqueConstraint('session_id', 'driver_id', 'lap_number', name=op.f('uq_telemetry_metadata_session_id'))
+    sa.UniqueConstraint('session_id', 'driver_id', name=op.f('uq_telemetry_metadata_session_id'))
     )
     with op.batch_alter_table('telemetry_metadata', schema=None) as batch_op:
         batch_op.create_index(batch_op.f('ix_telemetry_metadata_driver_id'), ['driver_id'], unique=False)
