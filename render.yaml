@@ -1,7 +1,7 @@
 # Render Blueprint for the API (Render dashboard: New > Blueprint > select this repo).
-# Not deployed or verified by the project author yet. Secrets are never stored here: every `sync: false`
+# The live service was created by hand with these settings; this Blueprint itself has not been run. Secrets are never stored here: every `sync: false`
 # variable is entered in the Render dashboard when the Blueprint is created.
-# Database: Neon Postgres (Singapore). Frontend: Cloudflare Pages (see docs/DEPLOYMENT.md).
+# Database: Neon Postgres (Singapore). Frontend: Cloudflare Workers (see docs/DEPLOYMENT.md).
 services:
   - type: web
     name: apexmind-api
@@ -16,7 +16,7 @@ services:
       - key: DATABASE_URL
         sync: false              # Neon connection string; postgresql:// is converted to psycopg automatically
       - key: CORS_ORIGINS
-        sync: false              # your Cloudflare Pages URL, e.g. https://apexmind.pages.dev (no trailing slash)
+        sync: false              # your frontend URL, e.g. https://name.account.workers.dev (no trailing slash)
       - key: ENVIRONMENT
         value: production
       - key: LLM_PROVIDER

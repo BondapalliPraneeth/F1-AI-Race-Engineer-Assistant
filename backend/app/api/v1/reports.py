@@ -30,10 +30,18 @@ def get_session_factory():
     return get_sessionmaker()
 
 
+def _status(r: EngineeringReport) -> str:
+    """The row outlives the PDF on hosts with a temporary disk, so a missing file is reported as expired."""
+    if r.status == "ready" and not (r.file_path and Path(r.file_path).exists()):
+        return "expired"
+    return r.status
+
+
 def _out(r: EngineeringReport) -> dict:
-    return {"id": r.id, "session_id": r.session_id, "title": r.title, "status": r.status,
+    status = _status(r)
+    return {"id": r.id, "session_id": r.session_id, "title": r.title, "status": status,
             "created_at": r.created_at.isoformat() if r.created_at else None,
-            "download_url": f"/api/v1/reports/{r.id}/download" if r.status == "ready" else None,
+            "download_url": f"/api/v1/reports/{r.id}/download" if status == "ready" else None,
             "error": (r.parameters or {}).get("error"), "parameters": r.parameters}
 
 
@@ -89,6 +97,9 @@ def download(report_id: int, db: Session = Depends(get_db)):
     r = db.get(EngineeringReport, report_id)
     if r is None:
         raise da.NotFound(f"Report {report_id} not found")
-    if r.status != "ready" or not r.file_path or not Path(r.file_path).exists():
-        raise HTTPException(409, f"Report is {r.status}")
+    status = _status(r)
+    if status == "expired":
+        raise HTTPException(410, "The PDF file is no longer on the server. Generate the report again.")
+    if status != "ready":
+        raise HTTPException(409, f"Report is {status}")
     return FileResponse(r.file_path, media_type="application/pdf", filename=f"apexmind_report_{r.id}.pdf")

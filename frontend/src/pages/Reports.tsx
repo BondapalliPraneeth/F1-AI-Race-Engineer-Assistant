@@ -38,6 +38,7 @@ export default function Reports() {
                   <div className="flex items-center gap-3">
                     <Badge tone={r.status === "ready" ? "green" : r.status === "failed" ? "red" : "amber"}>{r.status}</Badge>
                     {r.status === "failed" && r.error && <span className="text-xs text-pit-red">{r.error}</span>}
+                    {r.status === "expired" && <span className="text-xs text-pit-mute">File no longer on the server. Generate it again.</span>}
                     {r.status === "ready" && <a className="inline-flex items-center gap-1 text-pit-red hover:underline" href={api.reportUrl(r.id)} download><Download className="h-4 w-4" /> PDF</a>}
                   </div>
                 </li>

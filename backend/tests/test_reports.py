@@ -25,6 +25,12 @@ def test_report_generation_end_to_end(client, db_session, tmp_path, monkeypatch)
     assert {"summary", "comparison", "tyres", "strategy", "weather"} <= set(got["parameters"]["sections"])
     assert client.get("/api/v1/reports", params={"session_id": sid}).json()["items"]
 
+    for f in tmp_path.glob("*.pdf"):  # simulate a host restart wiping the temporary disk
+        f.unlink()
+    gone = client.get(f"/api/v1/reports/{rid}").json()
+    assert gone["status"] == "expired" and gone["download_url"] is None
+    assert client.get(f"/api/v1/reports/{rid}/download").status_code == 410
+
 
 def test_report_unknown_session_404_and_missing_download(client):
     assert client.post("/api/v1/reports", json={"session_id": 424242}).status_code == 404

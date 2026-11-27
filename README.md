@@ -6,6 +6,9 @@ a tool-calling AI race engineer, and downloadable PDF reports. Every number in t
 
 > Not affiliated with Formula 1, the FIA or any team. No official logos or branding are used. Data is from the public [OpenF1](https://openf1.org) API.
 
+**Live demo:** https://f1-ai-race-engineer-assistant.bondapallipraneeth.workers.dev
+([API docs](https://apexmind-api.onrender.com/docs)). It runs on free hosting, so the first request after an idle period can take about a minute.
+
 ![Dashboard](docs/screenshots/02-dashboard.png)
 
 ## Contents
@@ -95,7 +98,7 @@ The improvement over the naive baseline is **0.024 s MAE (about 6%)**. It is gen
 
 **Measured on Bahrain 2024:** fastest lap 1:32.608 (VER, lap 39, soft); pit-stop loss 23.25 s (median of 36 green-flag stops); strategy-model degradation estimates of 0.130 +/- 0.007 s/lap (soft) and 0.111 +/- 0.003 s/lap (hard), fitted with a separate fuel term. Because tyre age and lap number are strongly correlated within a stint, treat the split between fuel and degradation as uncertain; the simple trend shown on the dashboard (hard +0.040, soft +0.059 s/lap) includes fuel burn-off. MEDIUM had zero clean laps, so it is shown as ASSUMED and excluded from recommendations.
 
-**Test results:** 59 backend tests (86% line coverage over `app/`, `ml/`, `strategy/`, `ai/`, `telemetry/`), 7 frontend unit tests, 11 end-to-end tests against the real backend. All pass locally.
+**Test results:** 60 backend tests (87% line coverage over `app/`, `ml/`, `strategy/`, `ai/`, `telemetry/`), 7 frontend unit tests, 11 end-to-end tests against the real backend. GitHub Actions runs them on every push, plus a PostgreSQL migration, seed and API smoke test.
 
 ## Quick start
 
@@ -116,7 +119,7 @@ Docker and cloud instructions are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 ## Testing
 
 ```bash
-cd backend && python -m pytest -q                     # 59 tests
+cd backend && python -m pytest -q                     # 60 tests
 cd frontend && npm run typecheck && npm test          # typecheck + 7 unit tests
 cd frontend && npx playwright test                    # 11 E2E tests; needs a seeded DB at data/e2e.db (see playwright.config.ts)
 ```
@@ -145,19 +148,21 @@ Secrets come from environment variables only (`.env` is git-ignored); uploads ar
 
 ## Deployment
 
-Dockerfiles, a Compose stack (with a one-off `seed` profile), GitHub Actions CI (backend, PostgreSQL smoke, frontend, Playwright), `render.yaml` and `vercel.json` are included.
-**Status:** Docker/Compose, PostgreSQL and the cloud steps are written but **not yet run by the author**; CI is designed to verify the PostgreSQL path on push. No public URL is claimed. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+The live demo runs the React build on **Cloudflare Workers**, the FastAPI container on **Render**, PostgreSQL on **Neon** and the LLM on **Groq**.
+Checked against the live site on 27 November 2026: database health, the app pages loading, lap prediction, strategy simulation, an AI answer that passed the grounding check, and PDF generation.
+
+The repository also includes GitHub Actions CI, a Compose stack (with a one-off `seed` profile), `render.yaml` and `vercel.json`. The Compose stack, the Render Blueprint and the Vercel config have **not** been run by the author. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Limitations
 
 * The ML gain over a naive baseline is small (see above); do not read the predictor as a precise lap-time oracle.
 * The strategy model ignores traffic, track position, undercut/overcut dynamics, tyre warm-up and in-race weather changes. Plans within ~2-3 s of each other are statistical ties.
 * The AI grounding check is a heuristic: it catches invented numbers, not wrong reasoning, units or unsupported claims.
-* The live LLM path is tested with a scripted provider only; it has not been exercised against a real API key.
+* Automated tests use a scripted LLM provider. Groq was checked by hand against the real API; the Anthropic and OpenAI adapters have not had a successful live call.
 * Telemetry exists for only a subset of drivers per race, and distance is integrated rather than GPS-derived.
 * Data covers the 2024 season only; regulation changes will degrade model accuracy.
 * PDF reports were verified by extracting their text and numbers, not by rendering pages to images.
-* Free-tier hosting will sleep when idle and has an ephemeral filesystem.
+* Free-tier hosting sleeps when idle and has a temporary disk: generated PDFs are lost on restart and shown as expired.
 
 ## License
 

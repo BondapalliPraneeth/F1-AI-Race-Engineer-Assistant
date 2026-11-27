@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "f1-race-engineer-assistant",
+  "name": "f1-ai-race-engineer-assistant",
   "compatibility_date": "2026-11-19",
   "observability": { "enabled": true },
   "assets": {

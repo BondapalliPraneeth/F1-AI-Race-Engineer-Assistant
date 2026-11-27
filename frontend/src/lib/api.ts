@@ -101,7 +101,7 @@ export interface AiAnswer {
   grounding: { checked: number; unsupported_numbers: string[]; grounded: boolean };
   tool_calls: { name: string; args: Record<string, unknown>; ok: boolean; result: Record<string, unknown> }[];
 }
-export interface ReportItem { id: number; session_id: number | null; title: string; status: "pending" | "ready" | "failed"; created_at: string | null; download_url: string | null; error: string | null }
+export interface ReportItem { id: number; session_id: number | null; title: string; status: "pending" | "ready" | "failed" | "expired"; created_at: string | null; download_url: string | null; error: string | null }
 
 export const api = {
   health: () => request<{ status: string; database: string }>("/health"),
